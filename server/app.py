@@ -87,12 +87,19 @@ def delete_workout(id):
 #GET /exercises --> list all exercises
 @app.route("/exercises", methods=["GET"])
 def get_exercises():
-    pass
+    exercises = Exercise.query.all()
+
+    return jsonify(exercises_schema.dump(exercises)), 200
 
 #GET /exercises/<id> --> Show an exercise and associated workouts
 @app.route("/exercises/<int:id>", methods=["GET"])
 def get_exercise(id):
-    pass
+    exercise = db.session.get(Exercise, id)
+
+    if not exercise:
+        return {"error": "Exercise not found"}, 404
+
+    return jsonify(exercise_schema.dump(exercise)), 200
 
 #POST /exercises --> Create an exercise
 @app.route("/exercises", methods=["POST"])
