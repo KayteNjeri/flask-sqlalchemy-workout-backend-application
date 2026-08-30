@@ -76,12 +76,12 @@ flask-sqlalchemy-workout-backend-application/
 
 The application follows a structured backend architecture:
 
-app.py – Creates and configures the Flask application and defines API routes.
-models.py – Defines SQLAlchemy database models, relationships, validations, and constraints.
-schemas.py – Defines Marshmallow schemas for serialization and request validation.
-seed.py – Populates the database with sample data.
-migrations/ – Contains database migration files managed by Flask-Migrate.
-tests/ – Contains Pytest tests for model validations.
+* `app.py` – Creates and configures the Flask application and defines API routes.
+* `models.py` – Defines SQLAlchemy database models, relationships, validations, and constraints.
+* `schemas.py` – Defines Marshmallow schemas for serialization and request validation.
+* `seed.py` – Populates the database with sample data.
+* `migrations/` – Contains database migration files managed by Flask-Migrate.
+* `tests/` – Contains Pytest tests for model validations.
 
 ---
 
