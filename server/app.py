@@ -1,7 +1,9 @@
-from flask import Flask, make_response
+from flask import Flask, jsonify, request
 from flask_migrate import Migrate
+from marshmallow import ValidationError
 
-from models import *
+from models import db, Workout, Exercise, WorkoutExercises
+from schemas import (WorkoutSchema, ExerciseSchema, WorkoutExercisesSchema)
 
 #instantiate a flask app
 app = Flask(__name__)
@@ -15,22 +17,45 @@ migrate = Migrate(app, db)
 
 db.init_app(app)
 
+workout_schema = WorkoutSchema()
+workouts_schema = WorkoutSchema(many=True)
+
+exercise_schema = ExerciseSchema()
+exercises_schema = ExerciseSchema(many=True)
+
+workout_exercise_schema = WorkoutExercisesSchema()
+
+
+@app.route("/")
+def home():
+    return {
+        "message": "Workout API is running"
+    }
+
 # Define Routes here
 #Workouts Endpoints
 #GET /workouts -->List all workouts
 @app.route("workouts", methods=["GET"])
 def get_workouts():
-    pass
+    workouts = Workout.query.all()
+
+    return jsonify(workouts_schema.dump(workouts)), 200
 
 #GET /workouts/<id> -->Show a single workout based on id, with its associated exercises
 @app.route("/workouts/<int:id>", methods=["GET"])
 def get_workout(id):
-    pass
+    workout = db.session.get(Workout, id)
+
+    if not workout:
+        return {"error": "Workout not found"}, 404
+
+    return jsonify(workout_schema.dump(workout)), 200
+
 
 #POST /workouts --> Create a workout
 @app.route("workouts", methods=["POST"])
 def create_workout():
-    pass
+   pass
 
 #DELETE /workouts/<id> ---> delete a workout
 @app.route("/workouts/<int:id>", methods=["DELETE"])
@@ -63,7 +88,6 @@ def delete_exercise(id):
 @app.route("/workouts/<int:workout_id>/exercises/<int:exercise_id>/workout_exercises", methods=["POST"])
 def add_exercise_to_workout(workout_id, exercise_id):
     pass
-
 
 
 

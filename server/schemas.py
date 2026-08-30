@@ -31,3 +31,5 @@ class WorkoutExerciseSchema(Schema):
         #At least one exercise measurement should be provided
         if reps is None and sets is None and duration is None:
             raise ValidationError("Provide reps/sets or duration_seconds")
+
+    workout_exercises = fields.Nested(WorkoutExerciseSchema, many=True, dump_only=True)
