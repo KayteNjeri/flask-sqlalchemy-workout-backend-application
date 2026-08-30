@@ -104,7 +104,21 @@ def get_exercise(id):
 #POST /exercises --> Create an exercise
 @app.route("/exercises", methods=["POST"])
 def create_exercise():
-    pass
+    try:
+        data = exercise_schema.load(request.get_json())
+
+        db.session.add(data)
+        db.session.commit()
+
+        return jsonify(exercise_schema.dump(data)), 201
+
+    except ValidationError as error:
+        return {"errors": error.messages}, 400
+
+    except ValueError as error:
+        db.session.rollback()
+
+        return {"error": str(error)}, 400
 
 #DELETE /exercises/<id> --> Delete an exercise
 @app.route("/exercises/<int:id>", methods=["DELETE"])
@@ -115,7 +129,44 @@ def delete_exercise(id):
 #POST /workouts/<workout_id>/exercises/<exercise_id>/workout_exercises--> Add an exercise to a workout
 @app.route("/workouts/<int:workout_id>/exercises/<int:exercise_id>/workout_exercises", methods=["POST"])
 def add_exercise_to_workout(workout_id, exercise_id):
-    pass
+    workout = db.session.get(Workout, workout_id)
+    exercise = db.session.get(Exercise, exercise_id)
+
+    if not workout:
+        return {"error": "Workout not found"}, 404
+
+    if not exercise:
+        return {"error": "Exercise not found"}, 404
+
+    existing = WorkoutExercises.query.filter_by(
+        workout_id=workout_id,
+        exercise_id=exercise_id
+    ).first()
+
+    if existing:
+        return {"error": "The Exercise is already part of this workout."}, 409
+
+    try:
+        data = request.get_json() or {}
+
+        data["workout_id"] = workout_id
+        data["exercise_id"] = exercise_id
+
+        workout_exercise = workout_exercise_schema.load(data)
+
+        db.session.add(workout_exercise)
+        db.session.commit()
+
+        return jsonify(workout_exercise_schema.dump(workout_exercise)
+        ), 201
+
+    except ValidationError as error:
+        return {"errors": error.messages}, 400
+
+    except ValueError as error:
+        db.session.rollback()
+
+        return {"error": str(error)}, 400
 
 
 
