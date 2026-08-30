@@ -67,9 +67,5 @@ def add_exercise_to_workout(workout_id, exercise_id):
 
 
 
-
-
-
-
 if __name__ == '__main__':
     app.run(port=5555, debug=True)

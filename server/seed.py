@@ -45,6 +45,6 @@ with app.app_context():
    db.session.add_all([workoutexercise1, workoutexercise2, workoutexercise3, workoutexercise4, workoutexercise5])
    db.session.commit()
 
-   print("Database has been seeded successfully!")
+   print("Data seeding successful!")
 
 
