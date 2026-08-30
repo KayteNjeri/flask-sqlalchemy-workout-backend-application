@@ -3,14 +3,14 @@
 from datetime import date
 
 from app import app
-from models import db, Exercise, Workout, WorkoutExercises
+from models import db, Exercise, Workout, WorkoutExercise
 
 with app.app_context():
 
 	# reset data and add new example data, committing to db 
    print("Clearing existing data ...")
 
-   WorkoutExercises.query.delete()
+   WorkoutExercise.query.delete()
    Workout.query.delete()
    Exercise.query.delete()
 
@@ -36,13 +36,13 @@ with app.app_context():
 
    print("Creating workout exercises ...")
 
-   workoutexercise1 = WorkoutExercises(workout_id=workout1.id, exercise_id=running.id, duration_seconds=2400)
-   workoutexercise2 = WorkoutExercises(workout_id=workout2.id, exercise_id=squats.id, reps=15, sets=3)
-   workoutexercise3 = WorkoutExercises(workout_id=workout3.id, exercise_id=bench_press.id, reps=12, sets=4)
-   workoutexercise4 = WorkoutExercises(workout_id=workout1.id, exercise_id=push_up.id, reps=17, sets=5)
-   workoutexercise5 = WorkoutExercises(workout_id=workout3.id, exercise_id=plank.id, reps=10, sets=4)
+   workout_exercise1 = WorkoutExercise(workout_id=workout1.id, exercise_id=running.id, duration_seconds=2400)
+   workout_exercise2 = WorkoutExercise(workout_id=workout2.id, exercise_id=squats.id, reps=15, sets=3)
+   workout_exercise3 = WorkoutExercise(workout_id=workout3.id, exercise_id=bench_press.id, reps=12, sets=4)
+   workout_exercise4 = WorkoutExercise(workout_id=workout1.id, exercise_id=push_up.id, reps=17, sets=5)
+   workout_exercise5 = WorkoutExercise(workout_id=workout3.id, exercise_id=plank.id, reps=10, sets=4)
 
-   db.session.add_all([workoutexercise1, workoutexercise2, workoutexercise3, workoutexercise4, workoutexercise5])
+   db.session.add_all([workout_exercise1, workout_exercise2, workout_exercise3, workout_exercise4, workout_exercise5])
    db.session.commit()
 
    print("Data seeding successful!")

@@ -15,7 +15,7 @@ class Exercise(db.Model):
     category = db.Column(db.String(50), nullable=False)
     equipment_needed = db.Column(db.Boolean, nullable=False, default=False)
 
-    workout_exercises = db.relationship("WorkoutExercises", back_populates="exercise", cascade="all, delete-orphan") #Exercise has many WorkoutExercises
+    workout_exercises = db.relationship("WorkoutExercise", back_populates="exercise", cascade="all, delete-orphan") #Exercise has many WorkoutExercises
     workouts = db.relationship("Workout", secondary="workout_exercises", viewonly=True) #Exercise has many Workouts through WorkoutExercises
 
     __table_args__ = (
@@ -29,8 +29,8 @@ class Exercise(db.Model):
 
         name = name.strip()
 
-        if len(name) < 2:
-            raise ValueError("Exercise name must contain a minimum of 2 characters")
+        if len(name) < 3:
+            raise ValueError("Exercise name must contain a minimum of 3 characters")
 
         return name
 
@@ -41,8 +41,8 @@ class Exercise(db.Model):
 
         category = category.strip()
 
-        if len(category) < 2:
-            raise ValueError("Exercise category must have a minimum of 2 characters")
+        if len(category) < 3:
+            raise ValueError("Exercise category must have a minimum of 3 characters")
 
         return category
 
@@ -55,7 +55,7 @@ class Workout(db.Model):
     duration_minutes = db.Column(db.Integer, nullable=False)
     notes = db.Column(db.Text, nullable=True)
 
-    workout_exercises = db.relationship("WorkoutExercises", back_populates="workout", cascade="all, delete-orphan") #Workout has many WorkoutExercises
+    workout_exercises = db.relationship("WorkoutExercise", back_populates="workout", cascade="all, delete-orphan") #Workout has many WorkoutExercises
     exercises = db.relationship("Exercise", secondary="workout_exercises", viewonly=True) #Workout has many Exercises through WorkoutExercises
 
     __table_args__ = (
@@ -83,7 +83,7 @@ class Workout(db.Model):
         return workout_date
     
 
-class WorkoutExercises(db.Model):
+class WorkoutExercise(db.Model):
     __tablename__='workout_exercises'
 
     id = db.Column(db.Integer, primary_key=True)

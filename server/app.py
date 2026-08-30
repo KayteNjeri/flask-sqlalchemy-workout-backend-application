@@ -2,8 +2,8 @@ from flask import Flask, jsonify, request
 from flask_migrate import Migrate
 from marshmallow import ValidationError
 
-from models import db, Workout, Exercise, WorkoutExercises
-from schemas import (WorkoutSchema, ExerciseSchema, WorkoutExercisesSchema)
+from models import db, Workout, Exercise, WorkoutExercise
+from schemas import (WorkoutSchema, ExerciseSchema, WorkoutExerciseSchema)
 
 #instantiate a flask app
 app = Flask(__name__)
@@ -23,7 +23,7 @@ workouts_schema = WorkoutSchema(many=True)
 exercise_schema = ExerciseSchema()
 exercises_schema = ExerciseSchema(many=True)
 
-workout_exercise_schema = WorkoutExercisesSchema()
+workout_exercise_schema = WorkoutExerciseSchema()
 
 
 @app.route("/")
@@ -35,7 +35,7 @@ def home():
 # Define Routes here
 #Workouts Endpoints
 #GET /workouts -->List all workouts
-@app.route("workouts", methods=["GET"])
+@app.route("/workouts", methods=["GET"])
 def get_workouts():
     workouts = Workout.query.all()
 
@@ -53,14 +53,22 @@ def get_workout(id):
 
 
 #POST /workouts --> Create a workout
-@app.route("workouts", methods=["POST"])
+@app.route("/workouts", methods=["POST"])
 def create_workout():
     try:
         data = workout_schema.load(request.get_json())
-        db.session.add(data)
+
+        workout = Workout(
+            date=data["date"],
+            duration_minutes=data["duration_minutes"],
+            notes=data.get("notes")
+        )
+
+        db.session.add(workout)
         db.session.commit()
 
-        return jsonify(workout_schema.dump(data)), 201
+        return jsonify(workout_schema.dump(workout)), 201
+
 
     except ValidationError as error:
         return {"errors": error.messages}, 400
@@ -107,11 +115,17 @@ def create_exercise():
     try:
         data = exercise_schema.load(request.get_json())
 
-        db.session.add(data)
+        exercise = Exercise(
+            name=data["name"],
+            category=data["category"],
+            equipment_needed=data["equipment_needed"]
+        )
+
+        db.session.add(exercise)
         db.session.commit()
 
-        return jsonify(exercise_schema.dump(data)), 201
-
+        return jsonify(exercise_schema.dump(exercise)), 201
+    
     except ValidationError as error:
         return {"errors": error.messages}, 400
 
@@ -146,7 +160,7 @@ def add_exercise_to_workout(workout_id, exercise_id):
     if not exercise:
         return {"error": "Exercise not found"}, 404
 
-    existing = WorkoutExercises.query.filter_by(
+    existing = WorkoutExercise.query.filter_by(
         workout_id=workout_id,
         exercise_id=exercise_id
     ).first()
@@ -160,13 +174,19 @@ def add_exercise_to_workout(workout_id, exercise_id):
         data["workout_id"] = workout_id
         data["exercise_id"] = exercise_id
 
-        workout_exercise = workout_exercise_schema.load(data)
+        data = workout_exercise_schema.load(data)
+
+        workout_exercise = WorkoutExercise(
+            workout_id=data["workout_id"],
+            exercise_id=data["exercise_id"],
+            reps=data.get("reps"),
+            sets=data.get("sets"),
+            duration_seconds=data.get("duration_seconds"))
 
         db.session.add(workout_exercise)
         db.session.commit()
 
-        return jsonify(workout_exercise_schema.dump(workout_exercise)
-        ), 201
+        return jsonify(workout_exercise_schema.dump(workout_exercise)), 201
 
     except ValidationError as error:
         return {"errors": error.messages}, 400
