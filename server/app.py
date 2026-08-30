@@ -55,7 +55,20 @@ def get_workout(id):
 #POST /workouts --> Create a workout
 @app.route("workouts", methods=["POST"])
 def create_workout():
-   pass
+    try:
+        data = workout_schema.load(request.get_json())
+        db.session.add(data)
+        db.session.commit()
+
+        return jsonify(workout_schema.dump(data)), 201
+
+    except ValidationError as error:
+        return {"errors": error.messages}, 400
+
+    except ValueError as error:
+        db.session.rollback()
+
+        return {"error": str(error)}, 400
 
 #DELETE /workouts/<id> ---> delete a workout
 @app.route("/workouts/<int:id>", methods=["DELETE"])

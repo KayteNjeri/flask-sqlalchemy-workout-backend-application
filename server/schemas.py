@@ -13,7 +13,7 @@ class WorkoutSchema(Schema):
     duration_minutes = fields.Int(required=True, validate=validate.Range(min=1, max=1440))
     notes = fields.Str(allow_none=True)
 
-class WorkoutExerciseSchema(Schema):
+class WorkoutExercisesSchema(Schema):
     id = fields.Int(dump_only=True)
     workout_id = fields.Int(required=True, validate=validate.Range(min=1))
     exercise_id = fields.Int(required=True, validate=validate.Range(min=1))
@@ -32,4 +32,4 @@ class WorkoutExerciseSchema(Schema):
         if reps is None and sets is None and duration is None:
             raise ValidationError("Provide reps/sets or duration_seconds")
 
-    workout_exercises = fields.Nested(WorkoutExerciseSchema, many=True, dump_only=True)
+    workout_exercises = fields.Nested(WorkoutExercisesSchema, many=True, dump_only=True)
