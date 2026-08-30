@@ -73,7 +73,15 @@ def create_workout():
 #DELETE /workouts/<id> ---> delete a workout
 @app.route("/workouts/<int:id>", methods=["DELETE"])
 def delete_workout(id):
-    pass
+    workout = db.session.get(Workout, id)
+
+    if not workout:
+        return {"error": "Workout not found"}, 404
+
+    db.session.delete(workout)
+    db.session.commit()
+
+    return {"message": "Workout deleted successfully"}, 200
 
 #Exercise endpoints
 #GET /exercises --> list all exercises
